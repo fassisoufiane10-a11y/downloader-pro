@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>????? ????????</title>
+<style>
+  body { font-family: Arial; background: #0f0f1a; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+  .box { background: #1a1a2e; padding: 2rem; border-radius: 16px; width: 90%; max-width: 500px; }
+  h1 { text-align: center; margin-bottom: 1.5rem; }
+  input { width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 14px; margin-bottom: 1rem; direction: ltr; }
+  button { width: 100%; padding: 12px; background: #7c3aed; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  button:hover { background: #6d28d9; }
+  #result { margin-top: 1.5rem; display: none; }
+  #result img { width: 100%; border-radius: 8px; margin-bottom: 1rem; }
+  #title { margin-bottom: 1rem; font-size: 14px; }
+  .dl-btn { display: block; text-align: center; padding: 10px; background: #059669; color: white; border-radius: 8px; text-decoration: none; margin-top: 0.5rem; }
+  #error { color: #f87171; margin-top: 1rem; display: none; text-align: center; }
+  #loading { text-align: center; margin-top: 1rem; display: none; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>?? ????? ????????</h1>
+  <input type="text" id="urlInput" placeholder="???? ???? ??????? ???..." />
+  <button onclick="download()">?????</button>
+  <div id="loading">???? ???????...</div>
+  <div id="error"></div>
+  <div id="result">
+    <img id="thumb" src="" />
+    <div id="title"></div>
+    <a id="dlLink" class="dl-btn" href="#" target="_blank">?? ????? ???????</a>
+  </div>
+</div>
+<script>
+async function download() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { showError('?? ???? ?? ???? ???????'); return; }
+  
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('error').style.display = 'none';
+  document.getElementById('result').style.display = 'none';
+
+  try {
+    const res = await fetch(`http://127.0.0.1:8000/info?url=${encodeURIComponent(url)}`);
+    const data = await res.json();
+    
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('thumb').src = data.thumbnail || '';
+    document.getElementById('title').textContent = data.title || '';
+    document.getElementById('dlLink').href = data.url || '#';
+    document.getElementById('result').style.display = 'block';
+  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    showError('??? ???? ???? ?? ?????? ????? ????');
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+</script>
+</body>
+</html>
